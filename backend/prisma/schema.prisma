@@ -1,0 +1,131 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// --- ENUMS ---
+enum Role {
+  Administrator
+  Dokter
+  Petugas
+}
+
+enum Gender {
+  Laki_laki
+  Perempuan
+}
+
+enum RegistrationStatus {
+  Menunggu
+  Check_In
+  Pemeriksaan
+  Selesai
+}
+
+// --- MODELS / TABLES ---
+model User {
+  id             String         @id @default(uuid())
+  username       String         @unique
+  password       String
+  role           Role
+  name           String
+  specialization String?        // Nullable (Khusus Dokter)
+  
+  // Relasi: 1 Dokter menangani banyak pendaftaran
+  registrations  Registration[] @relation("DoctorRegistrations")
+
+  @@map("users") // Biar nama tabel di database tetap lowercase plural
+}
+
+model Patient {
+  id                  String   @id @default(uuid())
+  medicalRecordNumber String   @unique @map("medical_record_number")
+  nik                 String   @unique
+  name                String
+  gender              Gender
+  birthDate           DateTime @db.Date @map("birth_date")
+  phone               String
+  address             String   @db.Text
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  // Relasi
+  registrations  Registration[]
+  medicalRecords MedicalRecord[]
+
+  @@map("patients")
+}
+
+model Registration {
+  id               String             @id @default(uuid())
+  patientId        String             @map("patient_id")
+  doctorId         String             @map("doctor_id")
+  poli             String
+  visitDate        DateTime           @map("visit_date")
+  paymentMethod    String             @map("payment_method")
+  initialComplaint String             @db.Text @map("initial_complaint")
+  queueNumber      String             @map("queue_number")
+  status           RegistrationStatus @default(Menunggu)
+
+  // Relasi
+  patient       Patient        @relation(fields: [patientId], references: [id])
+  doctor        User           @relation("DoctorRegistrations", fields: [doctorId], references: [id])
+  medicalRecord MedicalRecord? // 1-to-1 relasi dengan rekam medis
+
+  @@map("registrations")
+}
+
+model MedicalRecord {
+  id                     String    @id @default(uuid())
+  registrationId         String    @unique @map("registration_id")
+  patientId              String    @map("patient_id")
+  subjectiveComplaint    String    @db.Text @map("subjective_complaint")
+  objectiveBloodPressure String?   @map("objective_blood_pressure")
+  objectiveTemperature   Decimal?  @db.Decimal(5, 2) @map("objective_temperature")
+  objectiveWeight        Decimal?  @db.Decimal(5, 2) @map("objective_weight")
+  objectiveHeight        Decimal?  @db.Decimal(5, 2) @map("objective_height")
+  assessmentDiagnosis    String    @db.Text @map("assessment_diagnosis")
+  planTherapy            String    @db.Text @map("plan_therapy")
+  createdAt              DateTime  @default(now()) @map("created_at")
+
+  // Relasi
+  registration  Registration    @relation(fields: [registrationId], references: [id])
+  patient       Patient         @relation(fields: [patientId], references: [id])
+  actions       MedicalAction[]
+  prescriptions Prescription[]
+
+  @@map("medical_records")
+}
+
+model MedicalAction {
+  id              String  @id @default(uuid())
+  medicalRecordId String  @map("medical_record_id")
+  actionName      String  @map("action_name")
+  description     String? @db.Text
+
+  // Relasi
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+
+  @@map("medical_actions")
+}
+
+model Prescription {
+  id              String  @id @default(uuid())
+  medicalRecordId String  @map("medical_record_id")
+  medicineName    String  @map("medicine_name")
+  dosage          String
+  notes           String? @db.Text
+
+  // Relasi
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+
+  @@map("prescriptions")
+}
