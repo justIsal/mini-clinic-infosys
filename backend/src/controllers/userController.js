@@ -9,10 +9,9 @@ export const getAllUsers = catchAsync(async (req, res, next) => {
   });
 
   if (!users.length) {
-    return next(new AppError('User tidak ditemukan di sistem', 404));
+    errorResponse(res, 404, 'User tidak ditemukan di sistem', null);
   }
-
-  res.status(200).json({ status: 'success', data: users });
+  successResponse(res, 200, 'Berhasil mengambil data user', users);
 });
 
 export const getUserById = catchAsync(async (req, res, next) => {
@@ -24,10 +23,9 @@ export const getUserById = catchAsync(async (req, res, next) => {
   });
 
   if (!user) {
-    return next(new AppError('User tidak ditemukan', 404));
+    return errorResponse(res, 404, 'User tidak ditemukan', null);
   }
-
-  res.status(200).json({ status: 'success', data: user });
+  successResponse(res, 200, 'Berhasil mengambil data user', user);
 });
 
 export const createUser = catchAsync(async (req, res, next) => {
@@ -35,11 +33,11 @@ export const createUser = catchAsync(async (req, res, next) => {
   console.log('Received user data:', { username, password, name, role, specialization });
 
   if (!username || !password || !name) {
-    return next(new AppError('Username, password, dan nama wajib diisi', 400));
+    return successResponse(res, 400, 'Username, password, dan nama wajib diisi', null);
   }
   const existingUser = await prisma.user.findUnique({ where: { username } });
   if (existingUser) {
-    return next(new AppError('Username sudah digunakan', 400));
+    return successResponse(res, 400, 'Username sudah digunakan', null);
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
@@ -53,8 +51,7 @@ export const createUser = catchAsync(async (req, res, next) => {
     },
     select: { id: true, username: true, name: true, role: true, specialization: true },
   });
-
-  res.status(201).json({ status: 'success', data: newUser });
+  successResponse(res, 201, 'User berhasil dibuat', newUser);
 });
 
 export const updateUser = catchAsync(async (req, res, next) => {
@@ -63,7 +60,7 @@ export const updateUser = catchAsync(async (req, res, next) => {
 
   const userExist = await prisma.user.findUnique({ where: { id } });
   if (!userExist) {
-    return next(new AppError('User tidak ditemukan', 404));
+    return errorResponse(res, 404, 'User tidak ditemukan', null);
   }
 
   const updateData = { name, role, username, specialization };
@@ -78,7 +75,7 @@ export const updateUser = catchAsync(async (req, res, next) => {
     select: { id: true, username: true, name: true, role: true, specialization: true },
   });
 
-  res.status(200).json({ status: 'success', data: updatedUser });
+  successResponse(res, 200, 'Data user berhasil diperbarui', updatedUser);
 });
 
 export const deleteUser = catchAsync(async (req, res, next) => {
@@ -86,10 +83,9 @@ export const deleteUser = catchAsync(async (req, res, next) => {
 
   const userExist = await prisma.user.findUnique({ where: { id } });
   if (!userExist) {
-    return next(new AppError('User tidak ditemukan', 404));
+    return errorResponse(res, 404, 'User tidak ditemukan', null);
   }
 
   await prisma.user.delete({ where: { id } });
-
-  res.status(200).json({ status: 'success', message: 'User berhasil dihapus' });
+  successResponse(res, 200, 'User berhasil dihapus', null);
 });
