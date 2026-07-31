@@ -4,39 +4,37 @@ import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import { catchAsync } from '../utils/catchAsync.js';
 import { env } from '../config/env.js';
-import { generateTokens } from '../utils/jwt.js'; 
-import { loginSchema } from '../validations/authValidation.js'; 
+import { generateTokens } from '../utils/jwt.js';
+import { loginSchema } from '../validations/authValidation.js';
+import { errorResponse, successResponse } from '../utils/response.js';
 
 export const login = catchAsync(async (req, res, next) => {
   const parsedData = loginSchema.parse(req.body);
 
-  const user = await prisma.user.findUnique({ 
-    where: { username: parsedData.username } 
+  const user = await prisma.user.findUnique({
+    where: { username: parsedData.username },
   });
 
   if (!user || !(await bcrypt.compare(parsedData.password, user.password))) {
-    return next(new AppError('Username atau password salah', 401));
+    return errorResponse(res, 401, 'Username atau password salah', null);
   }
 
   const { accessToken, refreshToken } = generateTokens(user.id);
 
   res.cookie('refreshToken', refreshToken, {
     httpOnly: true,
-    secure: env.isProduction, 
+    secure: env.isProduction,
     sameSite: 'strict',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
-  res.status(200).json({
-    status: 'success',
-    data: {
-      accessToken,
-      user: {
-        id: user.id,
-        username: user.username,
-        name: user.name,
-        role: user.role,
-      },
+  successResponse(res, 200, 'Login berhasil', {
+    accessToken,
+    user: {
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      role: user.role,
     },
   });
 });
@@ -45,26 +43,24 @@ export const refresh = catchAsync(async (req, res, next) => {
   const { refreshToken } = req.cookies;
 
   if (!refreshToken) {
-    return next(new AppError('Sesi telah habis, silakan login kembali', 401));
+    return errorResponse(res, 401, 'Sesi telah habis, silakan login kembali', null);
   }
 
   jwt.verify(refreshToken, env.jwtRefreshSecret, async (err, decoded) => {
     if (err) {
-      return next(new AppError('Refresh token tidak valid atau kadaluarsa', 403));
+      return errorResponse(res, 403, 'Refresh token tidak valid atau kadaluarsa', null);
     }
 
     const user = await prisma.user.findUnique({ where: { id: decoded.id } });
     if (!user) {
-      return next(new AppError('User dari token ini sudah tidak ada', 401));
+      return errorResponse(res, 401, 'User dari token ini sudah tidak ada', null);
     }
 
     const accessToken = jwt.sign({ id: user.id }, env.jwtSecret, {
       expiresIn: env.jwtExpiresIn,
     });
-
-    res.status(200).json({
-      status: 'success',
-      data: { accessToken },
+    successResponse(res, 200, 'Token akses berhasil diperbarui', {
+      accessToken,
     });
   });
 });
@@ -75,8 +71,7 @@ export const logout = catchAsync(async (req, res, next) => {
     secure: env.isProduction,
     sameSite: 'strict',
   });
-
-  res.status(200).json({ status: 'success', message: 'Berhasil logout' });
+  successResponse(res, 200, 'Logout berhasil', null);
 });
 
 export const getMe = catchAsync(async (req, res, next) => {
@@ -90,9 +85,5 @@ export const getMe = catchAsync(async (req, res, next) => {
       specialization: true,
     },
   });
-
-  res.status(200).json({
-    status: 'success',
-    data: { user },
-  });
+  successResponse(res, 200, 'Berhasil mengambil data user', user);
 });

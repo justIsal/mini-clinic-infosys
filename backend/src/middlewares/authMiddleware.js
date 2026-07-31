@@ -4,6 +4,7 @@ import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import { catchAsync } from '../utils/catchAsync.js';
 import { env } from '../config/env.js';
+import { errorResponse } from '../utils/response.js';
 
 export const protect = catchAsync(async (req, res, next) => {
   let token;
@@ -15,7 +16,7 @@ export const protect = catchAsync(async (req, res, next) => {
   console.log('Token from header:', token);
 
   if (!token) {
-    return next(new AppError('Anda belum login. Silakan login untuk mendapatkan akses.', 401));
+    return errorResponse(res, 401, 'Anda belum login. Silakan login untuk mendapatkan akses.', null);
   }
 
   const decoded = await promisify(jwt.verify)(token, env.jwtSecret);
@@ -25,7 +26,7 @@ export const protect = catchAsync(async (req, res, next) => {
   });
 
   if (!currentUser) {
-    return next(new AppError('User yang memiliki token ini sudah tidak ada.', 401));
+    return errorResponse(res, 401, 'User yang memiliki token ini sudah tidak ada.', null);
   }
 
   req.user = currentUser;
@@ -35,7 +36,7 @@ export const protect = catchAsync(async (req, res, next) => {
 export const restrictTo = (...roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {
-      return next(new AppError('Anda tidak memiliki izin (role) untuk melakukan aksi ini.', 403));
+      return errorResponse(res, 403, 'Anda tidak memiliki izin (role) untuk melakukan aksi ini.', null);
     }
     next();
   };
