@@ -1,7 +1,7 @@
 import app from './app.js';
+import { env } from './config/env.js';
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server is running smoothly on http://localhost:${PORT}`);
+app.listen(env.port, () => {
+  console.log(`🚀 Server berjalan di port ${env.port}`);
+  console.log(`🌍 Berjalan pada mode: ${env.nodeEnv}`);
 });

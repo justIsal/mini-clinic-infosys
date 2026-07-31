@@ -11,7 +11,6 @@ datasource db {
   provider = "mysql"
 }
 
-// --- ENUMS ---
 enum Role {
   Administrator
   Dokter
@@ -30,19 +29,17 @@ enum RegistrationStatus {
   Selesai
 }
 
-// --- MODELS / TABLES ---
 model User {
   id             String         @id @default(uuid())
   username       String         @unique
   password       String
   role           Role
   name           String
-  specialization String?        // Nullable (Khusus Dokter)
+  specialization String?       
   
-  // Relasi: 1 Dokter menangani banyak pendaftaran
   registrations  Registration[] @relation("DoctorRegistrations")
 
-  @@map("users") // Biar nama tabel di database tetap lowercase plural
+  @@map("users")
 }
 
 model Patient {
@@ -57,7 +54,6 @@ model Patient {
   createdAt           DateTime @default(now()) @map("created_at")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
-  // Relasi
   registrations  Registration[]
   medicalRecords MedicalRecord[]
 
@@ -75,10 +71,9 @@ model Registration {
   queueNumber      String             @map("queue_number")
   status           RegistrationStatus @default(Menunggu)
 
-  // Relasi
   patient       Patient        @relation(fields: [patientId], references: [id])
   doctor        User           @relation("DoctorRegistrations", fields: [doctorId], references: [id])
-  medicalRecord MedicalRecord? // 1-to-1 relasi dengan rekam medis
+  medicalRecord MedicalRecord? 
 
   @@map("registrations")
 }
@@ -96,7 +91,6 @@ model MedicalRecord {
   planTherapy            String    @db.Text @map("plan_therapy")
   createdAt              DateTime  @default(now()) @map("created_at")
 
-  // Relasi
   registration  Registration    @relation(fields: [registrationId], references: [id])
   patient       Patient         @relation(fields: [patientId], references: [id])
   actions       MedicalAction[]
@@ -111,7 +105,6 @@ model MedicalAction {
   actionName      String  @map("action_name")
   description     String? @db.Text
 
-  // Relasi
   medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
 
   @@map("medical_actions")
@@ -124,7 +117,6 @@ model Prescription {
   dosage          String
   notes           String? @db.Text
 
-  // Relasi
   medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
 
   @@map("prescriptions")

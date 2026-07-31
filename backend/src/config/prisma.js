@@ -1,27 +1,26 @@
-import "dotenv/config"
-import { PrismaClient } from "@prisma/client"
-import { PrismaMariaDb } from "@prisma/adapter-mariadb"
+import { PrismaClient } from '@prisma/client';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { env } from './env.js'; 
 
-const connectionString = process.env.DATABASE_URL
+const connectionString = env.databaseUrl;
 
 if (!connectionString) {
-  throw new Error("DATABASE_URL tidak ditemukan. Salin .env.example ke .env dan isi DATABASE_URL.")
+  throw new Error('DATABASE_URL tidak ditemukan. Salin .env.example ke .env dan isi DATABASE_URL.');
 }
 
-const globalForPrisma = globalThis
+const globalForPrisma = globalThis;
 
-const adapter = new PrismaMariaDb(connectionString)
+const adapter = new PrismaMariaDb(connectionString);
 
-export const prisma =
+const prisma =
   globalForPrisma.prisma ||
   new PrismaClient({
     adapter,
-    log:
-      process.env.NODE_ENV === "development"
-        ? ["query", "error", "warn"]
-        : ["error"],
-  })
+    log: !env.isProduction ? ['query', 'error', 'warn'] : ['error'],
+  });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma
+if (!env.isProduction) {
+  globalForPrisma.prisma = prisma;
 }
+
+export default prisma;

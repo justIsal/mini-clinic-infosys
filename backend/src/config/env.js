@@ -10,7 +10,6 @@ export const env = {
   isProduction: process.env.NODE_ENV === "production",
 }
 
-// Validasi variabel penting
 if (!env.databaseUrl) {
   console.warn(
     "[env] DATABASE_URL belum di-set. Salin .env.example ke .env lalu isi kredensial MySQL.",
