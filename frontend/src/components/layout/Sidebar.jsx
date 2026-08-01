@@ -1,12 +1,28 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { useAuth } from '../../hooks/useAuth';
+import React, { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router';
+// import { useAuth } from '../../hooks/useAuth';
 import { ROLES } from '../../utils/constants';
-import { Home, Users, UserPlus, FileText, Settings, Stethoscope, Megaphone, LogOut } from 'lucide-react';
-import Button from '../atoms/Button';
+import {
+  Home,
+  Users,
+  UserPlus,
+  FileText,
+  Settings,
+  Stethoscope,
+  Megaphone,
+  LogOut,
+  X,
+  UserIcon, // Tambahkan icon X untuk tombol close di mobile
+} from 'lucide-react';
+import Button from '../element/Button';
+import { useAuth } from '../../hooks/useAuth';
+import Modal from '../element/Modal';
 
 const Sidebar = () => {
   const { user, logout } = useAuth();
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+
+  const navigate = useNavigate();
 
   const renderNavLinks = () => {
     if (!user) return null;
@@ -15,25 +31,60 @@ const Sidebar = () => {
       case ROLES.PETUGAS:
         return (
           <>
-            <NavItem to="/petugas/dashboard" icon={<Megaphone className="w-5 h-5" />} label="Monitor Antrean" />
-            <NavItem to="/petugas/registrasi" icon={<UserPlus className="w-5 h-5" />} label="Registrasi Kunjungan" />
-            <NavItem to="/petugas/pasien" icon={<Users className="w-5 h-5" />} label="Data Pasien" />
+            <NavItem
+              to="/petugas/dashboard"
+              icon={<Megaphone className="w-5 h-5" />}
+              label="Dashboard"
+            />
+            <NavItem
+              to="/petugas/semua-antrian"
+              icon={<FileText className="w-5 h-5" />}
+              label="Semua Antrian"
+            />
+            <NavItem
+              to="/petugas/registrasi"
+              icon={<UserPlus className="w-5 h-5" />}
+              label="Registrasi Kunjungan"
+            />
+            <NavItem
+              to="/petugas/pasien"
+              icon={<Users className="w-5 h-5" />}
+              label="Data Pasien"
+            />
           </>
         );
       case ROLES.DOKTER:
         return (
           <>
-            <NavItem to="/dokter/dashboard" icon={<Home className="w-5 h-5" />} label="Dashboard Dokter" />
-            <NavItem to="/dokter/pemeriksaan" icon={<Stethoscope className="w-5 h-5" />} label="Pemeriksaan Pasien" className="opacity-50 pointer-events-none" title="Diakses melalui dashboard" />
+            <NavItem to="/dokter/dashboard" icon={<Home className="w-5 h-5" />} label="Dashboard" />
+            <NavItem
+              to="/dokter/pemeriksaan"
+              icon={<Stethoscope className="w-5 h-5" />}
+              label="Pemeriksaan Pasien"
+              className="opacity-50 pointer-events-none"
+              title="Diakses melalui dashboard"
+            />
           </>
         );
       case ROLES.ADMINISTRATOR:
         return (
           <>
-            <NavItem to="/admin/dashboard" icon={<Home className="w-5 h-5" />} label="Dashboard Admin" />
-            <NavItem to="/admin/users" icon={<Settings className="w-5 h-5" />} label="Kelola Pegawai" />
-            <NavItem to="/admin/pasien" icon={<Users className="w-5 h-5" />} label="Master Pasien" />
-            <NavItem to="/admin/rekam-medis" icon={<FileText className="w-5 h-5" />} label="Master Rekam Medis" />
+            <NavItem to="/admin/dashboard" icon={<Home className="w-5 h-5" />} label="Dashboard" />
+            <NavItem
+              to="/admin/users"
+              icon={<Settings className="w-5 h-5" />}
+              label="Kelola User"
+            />
+            <NavItem
+              to="/admin/pasien"
+              icon={<Users className="w-5 h-5" />}
+              label="Master Pasien"
+            />
+            <NavItem
+              to="/admin/rekam-medis"
+              icon={<FileText className="w-5 h-5" />}
+              label="Master Rekam Medis"
+            />
           </>
         );
       default:
@@ -42,23 +93,74 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="w-64 bg-white border-r h-full flex flex-col">
-      <div className="p-4 border-b">
-        <h2 className="text-xl font-bold text-primary-600">KlinikKu</h2>
-        <p className="text-xs text-gray-500 mt-1">Role: {user?.role}</p>
-      </div>
-      
-      <nav className="flex-1 p-4 space-y-1">
-        {renderNavLinks()}
-      </nav>
+    <>
+      <aside className="w-64 bg-slate-900 border-r border-slate-800 h-full flex flex-col text-slate-300 shadow-xl z-10 relative">
+        <div className="p-6 border-b border-slate-800">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-linear-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold shadow-lg">
+              K
+            </div>
+            <h2 className="text-2xl font-extrabold text-white tracking-tight">KlinikKu</h2>
+          </div>
+          <div className="mt-3 px-3 py-1.5 bg-slate-800/50 rounded-md border border-slate-700/50 inline-block">
+            <p className="text-xs font-medium text-primary-400 tracking-wider uppercase">
+              Role: {user?.role || 'Guest'}
+            </p>
+          </div>
+        </div>
 
-      <div className="p-4 border-t">
-        <Button variant="outline" className="w-full justify-start text-red-600 border-red-200 hover:bg-red-50" onClick={logout}>
-          <LogOut className="w-4 h-4 mr-2" />
-          Logout
-        </Button>
-      </div>
-    </aside>
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto no-scrollbar">
+          {renderNavLinks()}
+          <div className="my-4 border-t border-slate-800/60 pt-4"></div>
+          <p></p>
+          <NavItem
+            to={`profile`}
+            icon={<UserIcon className="w-5 h-5" />}
+            label="Profil Saya"
+          />
+        </nav>
+
+        <div className="p-4 border-t border-slate-800">
+          <button
+            onClick={() => setIsLogoutModalOpen(true)}
+            className="flex items-center w-full px-4 py-3 text-sm font-medium text-rose-400 rounded-xl hover:bg-rose-500/10 hover:text-rose-300 transition-colors duration-200 group"
+          >
+            <LogOut className="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" />
+            Keluar
+          </button>
+        </div>
+      </aside>
+
+      <Modal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        title="Konfirmasi Keluar"
+        isDanger={true}
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-slate-600 font-medium">
+            Apakah Anda yakin ingin keluar dari sesi ini? Anda harus login kembali untuk mengakses
+            sistem.
+          </p>
+          <div className="flex justify-end space-x-3 pt-4 border-t border-slate-100 mt-4">
+            <Button variant="outline" onClick={() => setIsLogoutModalOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              className="bg-rose-500 hover:bg-rose-600 text-white border-none shadow-md"
+              onClick={() => {
+                setIsLogoutModalOpen(false);
+                logout();
+                navigate('/');
+              }}
+            >
+              Ya, Keluar
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </>
   );
 };
 
@@ -67,14 +169,18 @@ const NavItem = ({ to, icon, label, className = '', title = '' }) => (
     to={to}
     title={title}
     className={({ isActive }) =>
-      `flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-        isActive 
-          ? 'bg-primary-50 text-primary-700' 
-          : 'text-gray-700 hover:bg-gray-100'
+      `flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 group ${
+        isActive
+          ? 'bg-primary-500/10 text-primary-400 border border-primary-500/20'
+          : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-transparent'
       } ${className}`
     }
   >
-    <span className="mr-3">{icon}</span>
+    <span
+      className={`mr-3 transition-colors ${className.includes('opacity-50') ? '' : 'group-hover:text-primary-300'}`}
+    >
+      {icon}
+    </span>
     {label}
   </NavLink>
 );

@@ -15,24 +15,12 @@ const LoginForm = () => {
         placeholder="Masukkan password Anda"
       />
 
-      <Button type="submit" className="w-full mt-6 bg-green-400 hover:bg-green-500 text-white font-bold py-2 px-4 rounded">
+      <Button
+        type="submit"
+        className="w-full mt-6 bg-blue-400 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded"
+      >
         Masuk
       </Button>
-
-      <div className="mt-4 text-sm text-gray-500 p-4 bg-gray-50 rounded-lg">
-        <p className="font-semibold mb-2">Kredensial Demo:</p>
-        <ul className="list-disc pl-5 space-y-1">
-          <li>
-            <strong>Dokter:</strong> dokter / password123
-          </li>
-          <li>
-            <strong>Antrian:</strong> antrian / password123
-          </li>
-          <li>
-            <strong>Admin:</strong> admin / password123
-          </li>
-        </ul>
-      </div>
     </form>
   );
 };
