@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import { catchAsync } from '../utils/catchAsync.js';
+import { errorResponse, successResponse } from '../utils/response.js';
 
 export const getAllUsers = catchAsync(async (req, res, next) => {
   const users = await prisma.user.findMany({

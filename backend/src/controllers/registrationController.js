@@ -50,7 +50,7 @@ export const createRegistration = catchAsync(async (req, res, next) => {
       poli,
       visitDate: { gte: startOfDay, lte: endOfDay },
     },
-    orderBy: { queueNumber: 'desc' }, 
+    orderBy: { queueNumber: 'desc' },
   });
 
   let nextNumber = 1;
@@ -69,12 +69,12 @@ export const createRegistration = catchAsync(async (req, res, next) => {
       visitDate: new Date(visitDate),
       paymentMethod,
       initialComplaint,
-      queueNumber: generatedQueue, 
-      status: 'Menunggu', 
+      queueNumber: generatedQueue,
+      status: 'Menunggu',
     },
     include: {
       patient: { select: { name: true } },
-    }
+    },
   });
 
   successResponse(res, 201, 'Pendaftaran berhasil dibuat', newRegistration);

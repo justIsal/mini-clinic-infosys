@@ -14,7 +14,7 @@ const router = express.Router();
 
 router.get('/', getTodayQueues);
 
-router.post('/', validate(createRegistrationSchema), createRegistration);
+router.post('/', createQueue);
 
 router.put('/:id/call', callQueue);
 

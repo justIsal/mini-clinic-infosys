@@ -119,6 +119,10 @@ export const deletePatient = catchAsync(async (req, res, next) => {
     return errorResponse(res, 404, 'Pasien tidak ditemukan', null);
   }
 
-  await prisma.patient.delete({ where: { id } });
+  await prisma.$transaction([
+    prisma.registration.deleteMany({ where: { patientId: id } }),
+    prisma.medicalRecord.deleteMany({ where: { patientId: id } }),
+    prisma.patient.delete({ where: { id } })
+  ]);
   return successResponse(res, 200, 'Success delete patient', null);
 });
