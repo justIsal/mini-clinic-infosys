@@ -4,6 +4,10 @@ export const getPatients = async () => {
   return await api.get('/patients');
 };
 
+export const getPatientsByDoctorId = async (doctorId) => {
+  return await api.get(`/patients/doctor/${doctorId}`);
+};
+
 export const getPatientById = async (id) => {
   return await api.get(`/patients/${id}`);
 };

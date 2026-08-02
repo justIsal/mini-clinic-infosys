@@ -8,12 +8,12 @@ export const GENDER = {
   LAKI_LAKI: 'Laki_laki',
   PEREMPUAN: 'Perempuan',
 };
-
-export const REGISTRATION_STATUS = {
+export const QUEUE_STATUS = {
   MENUNGGU: 'Menunggu',
-  CHECK_IN: 'Check_In',
-  PEMERIKSAAN: 'Pemeriksaan',
+  CHECKIN: 'Check In',
+  DIPERIKSA: 'Diperiksa',
   SELESAI: 'Selesai',
+  TERLEWATI: 'Terlewati',
 };
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';

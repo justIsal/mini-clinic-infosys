@@ -24,6 +24,8 @@ import DataPasien from '../pages/petugas/DataPasien';
 import DokterDashboard from '../pages/dokter/DokterDashboard';
 import PemeriksaanPasien from '../pages/dokter/PemeriksaanPasien';
 import PemeriksaanPasienById from '../pages/dokter/PemeriksaanPasienById';
+import SemuaPasienHariIni from '../pages/dokter/SemuaPasienHariIni';
+import PatientDetailDokter from '../pages/dokter/PatientDetailDokter';
 import { ROLES } from './roles';
 
 const AppRoutes = () => {
@@ -71,9 +73,13 @@ const AppRoutes = () => {
         <Route path="/dokter" element={<DashboardLayout />}>
           <Route path="dashboard" element={<DokterDashboard />} />
 
+          <Route path="semua-pasien" element={<SemuaPasienHariIni />} />
+
           <Route path="pemeriksaan" element={<PemeriksaanPasien />} />
 
           <Route path="pemeriksaan/:patientId" element={<PemeriksaanPasienById />} />
+
+          <Route path="pasien/:id" element={<PatientDetailDokter />} />
 
           <Route path="profile" element={<ProfilePage />} />
         </Route>

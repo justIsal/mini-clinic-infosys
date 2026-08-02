@@ -5,30 +5,15 @@ import Card, { CardBody } from '../../components/element/Card';
 import Button from '../../components/element/Button';
 import Badge from '../../components/element/Badge';
 import Skeleton from '../../components/element/Skeleton';
-import { dummyMedicalRecords } from '../../dummyData/medicalRecords';
-import { dummyPatients } from '../../dummyData/patients';
+import { useMedicalRecordById } from '../../hooks/useMedicalRecord';
 
 const MedicalRecordDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [record, setRecord] = useState(null);
-  const [patient, setPatient] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  
+  const { data: record, isLoading } = useMedicalRecordById(id);
+  const patient = record?.patient;
 
-  useEffect(() => {
-    // Simulate API fetch
-    const timer = setTimeout(() => {
-      const foundRecord = dummyMedicalRecords.find(r => r.id === id);
-      if (foundRecord) {
-        const foundPatient = dummyPatients.find(p => p.id === foundRecord.patientId);
-        setPatient(foundPatient);
-      }
-      setRecord(foundRecord);
-      setIsLoading(false);
-    }, 800);
-
-    return () => clearTimeout(timer);
-  }, [id]);
 
   if (isLoading) {
     return (
@@ -72,7 +57,6 @@ const MedicalRecordDetail = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Patient Summary Card */}
         <div className="md:col-span-1 space-y-6">
           <Card className="border-none shadow-xl bg-white/80 backdrop-blur-xl h-full">
             <CardBody className="p-0 flex flex-col h-full">
@@ -126,7 +110,7 @@ const MedicalRecordDetail = () => {
                   <div>
                     <h3 className="text-lg font-bold text-slate-800">Pemeriksaan Dokter</h3>
                     <p className="text-sm font-medium text-slate-500 flex items-center">
-                      <Clock className="w-3 h-3 mr-1" /> {new Date(record.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                      <Clock className="w-3 h-3 mr-1" /> {record.createdAt ? new Date(record.createdAt).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : record.registration?.visitDate ? new Date(record.registration.visitDate).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Tanggal tidak tersedia'}
                     </p>
                   </div>
                 </div>
@@ -155,23 +139,23 @@ const MedicalRecordDetail = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
                       <div className="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
                         <p className="text-[10px] font-bold text-slate-400 uppercase">Tekanan Darah</p>
-                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectivePhysical?.bloodPressure || '120/80 mmHg'}</p>
+                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectiveBloodPressure || '120/80 mmHg'}</p>
                       </div>
                       <div className="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
                         <p className="text-[10px] font-bold text-slate-400 uppercase">Suhu</p>
-                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectivePhysical?.temperature || '36.5 °C'}</p>
+                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectiveTemperature ? `${record.objectiveTemperature} °C` : '36.5 °C'}</p>
                       </div>
                       <div className="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase">Detak Jantung</p>
-                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectivePhysical?.heartRate || '80 bpm'}</p>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase">Tinggi Badan</p>
+                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectiveHeight ? `${record.objectiveHeight} cm` : '165 cm'}</p>
                       </div>
                       <div className="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
                         <p className="text-[10px] font-bold text-slate-400 uppercase">Berat Badan</p>
-                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectivePhysical?.weight || '65 kg'}</p>
+                        <p className="text-sm font-bold text-slate-800 mt-0.5">{record.objectiveWeight ? `${record.objectiveWeight} kg` : '65 kg'}</p>
                       </div>
                     </div>
                     <p className="text-sm font-medium text-slate-700 leading-relaxed border-t border-emerald-100 pt-3">
-                      {record.objectivePhysical?.notes || 'Pasien tampak sakit sedang. Kesadaran compos mentis.'}
+                      {record.objectiveNotes || 'Pasien tampak sakit sedang. Kesadaran compos mentis.'}
                     </p>
                   </div>
                 </div>

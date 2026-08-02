@@ -1,10 +1,27 @@
 import React from 'react';
 import UserMenu from '../fragment/UserMenu';
 import { Menu } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
+import { ROLES } from '../../utils/constants';
 
 const Navbar = ({ onMenuClick }) => {
+  const { user } = useAuth();
+
+  const getNavbarGradient = () => {
+    switch (user?.role) {
+      case ROLES.ADMINISTRATOR:
+        return 'bg-white border-slate-200';
+      case ROLES.DOKTER:
+        return 'bg-slate-50 border-slate-200';
+      case ROLES.PETUGAS:
+        return 'bg-primary-50/50 border-primary-100';
+      default:
+        return 'bg-white border-slate-200';
+    }
+  };
+
   return (
-    <header className="glass border-b border-white/50 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 sticky top-0 premium-shadow">
+    <header className={`${getNavbarGradient()} border-b h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 sticky top-0 premium-shadow transition-all duration-300`}>
       <div className="flex items-center">
         <button
           onClick={onMenuClick}

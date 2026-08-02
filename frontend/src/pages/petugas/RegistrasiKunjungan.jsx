@@ -1,29 +1,35 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stethoscope, User, Calendar, CreditCard, Activity } from 'lucide-react';
+import { Stethoscope, User, Calendar, CreditCard, Activity, UserPlus } from 'lucide-react';
+import { useNavigate } from 'react-router';
 
 import { registrationSchema } from '../../schemas/registrationSchema';
 import Button from '../../components/element/Button';
 import Card, { CardBody } from '../../components/element/Card';
 import Alert from '../../components/element/Alert';
 import Label from '../../components/element/Label';
+import NewPatientModal from '../../components/fragment/NewPatientModal';
 
-import { dummyPatients } from '../../dummyData/patients';
-import { dummyUsers } from '../../dummyData/users';
+import { usePatients } from '../../hooks/usePatient';
+import { useUsers } from '../../hooks/useUsers';
+import { useCreateRegistration } from '../../hooks/useRegistration';
 
 const RegistrasiKunjungan = () => {
-  const [successMsg, setSuccessMsg] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isNewPatientModalOpen, setIsNewPatientModalOpen] = useState(false);
+  const navigate = useNavigate();
 
-  const doctors = dummyUsers.filter((u) => u.role === 'DOKTER');
+  const { data: patients = [] } = usePatients();
+  const { data: users = [] } = useUsers();
+  const doctors = users.filter((u) => u.role === 'DOKTER');
+  const createRegistrationMutation = useCreateRegistration();
 
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
   } = useForm({
     resolver: zodResolver(registrationSchema),
     defaultValues: {
@@ -36,21 +42,22 @@ const RegistrasiKunjungan = () => {
     },
   });
 
-  const onSubmit = () => {
-    setIsSubmitting(true);
-    setErrorMsg('');
-    setSuccessMsg('');
+  const onSubmit = (data) => {
+    createRegistrationMutation.mutate(data, {
+      onSuccess: () => {
+        reset();
+        setTimeout(() => {
+          navigate('/petugas/dashboard');
+        }, 1500);
+      },
+    });
+  };
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSuccessMsg(
-        `Pendaftaran berhasil! Nomor Antrean: A-${Math.floor(Math.random() * 100)
-          .toString()
-          .padStart(3, '0')}`,
-      );
-      reset();
-    }, 1000);
+  const handlePatientSaveSuccess = (newPatient) => {
+    if (newPatient && newPatient.id) {
+      setValue('patientId', newPatient.id);
+    }
+    setIsNewPatientModalOpen(false);
   };
 
   return (
@@ -64,17 +71,6 @@ const RegistrasiKunjungan = () => {
         </p>
       </div>
 
-      {successMsg && (
-        <Alert variant="success" className="shadow-md">
-          {successMsg}
-        </Alert>
-      )}
-      {errorMsg && (
-        <Alert variant="error" className="shadow-md">
-          {errorMsg}
-        </Alert>
-      )}
-
       <Card className="border-none shadow-xl bg-white/80 backdrop-blur-xl">
         <CardBody className="p-0">
           <div className="p-6 border-b border-slate-100 bg-slate-50/50">
@@ -87,15 +83,26 @@ const RegistrasiKunjungan = () => {
           <div className="p-6">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 shadow-sm">
-                <Label required className="text-slate-700 font-bold mb-2 flex items-center">
-                  <User className="w-4 h-4 mr-1.5 text-primary-500" /> Pilih Pasien
-                </Label>
+                <div className="flex justify-between items-center mb-2">
+                  <Label required className="text-slate-700 font-bold flex items-center mb-0">
+                    <User className="w-4 h-4 mr-1.5 text-primary-500" /> Pilih Pasien
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsNewPatientModalOpen(true)}
+                    className="h-8 text-xs bg-white text-primary-600 border-primary-200 hover:bg-primary-50 px-3"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 mr-1" /> Pasien Baru
+                  </Button>
+                </div>
                 <select
                   {...register('patientId')}
                   className="mt-1 block w-full pl-3 pr-10 py-3 text-base border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 sm:text-sm rounded-xl border bg-white shadow-sm transition-all"
                 >
                   <option value="">-- Pilih Pasien Lama (Cari NIK/Nama) --</option>
-                  {dummyPatients.map((p) => (
+                  {patients.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.nik} - {p.name}
                     </option>
@@ -207,9 +214,10 @@ const RegistrasiKunjungan = () => {
               <div className="pt-6 border-t border-slate-100 text-right">
                 <Button
                   type="submit"
-                  isLoading={isSubmitting}
+                  isLoading={createRegistrationMutation.isPending}
                   size="lg"
                   className="shadow-lg hover:shadow-xl w-full sm:w-auto"
+                  disabled={createRegistrationMutation.isPending}
                 >
                   Daftarkan Pasien
                 </Button>
@@ -218,6 +226,12 @@ const RegistrasiKunjungan = () => {
           </div>
         </CardBody>
       </Card>
+
+      <NewPatientModal
+        isOpen={isNewPatientModalOpen}
+        onClose={() => setIsNewPatientModalOpen(false)}
+        onSaveSuccess={handlePatientSaveSuccess}
+      />
     </div>
   );
 };

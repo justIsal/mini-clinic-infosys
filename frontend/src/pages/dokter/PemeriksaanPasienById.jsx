@@ -10,8 +10,9 @@ import Button from '../../components/element/Button';
 import Label from '../../components/element/Label';
 import FormField from '../../components/fragment/FormField';
 
-import { dummyPatients } from '../../dummyData/patients';
-import { dummyMedicalRecords } from '../../dummyData/medicalRecords';
+import { usePatient } from '../../hooks/usePatient';
+import { useMedicalRecordsByPatient, useCreateMedicalRecord } from '../../hooks/useMedicalRecord';
+import { useCreatePrescription } from '../../hooks/usePrescription';
 
 const PemeriksaanPasienById = () => {
   const { patientId } = useParams();
@@ -20,8 +21,11 @@ const PemeriksaanPasienById = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const patient = dummyPatients.find((p) => p.id === patientId);
-  const history = dummyMedicalRecords.filter((mr) => mr.patientId === patientId);
+  const { data: patient } = usePatient(patientId);
+  const { data: history = [] } = useMedicalRecordsByPatient(patientId);
+  
+  const createMedicalRecord = useCreateMedicalRecord();
+  const createPrescription = useCreatePrescription();
 
   const {
     register,
@@ -47,14 +51,42 @@ const PemeriksaanPasienById = () => {
     name: 'prescriptions',
   });
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     setIsSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Saved MR:', { ...data, patientId, registrationId });
-      setIsSubmitting(false);
+    try {
+      const payload = {
+        registrationId,
+        patientId,
+        subjectiveComplaint: data.subjectiveComplaint,
+        objectiveBloodPressure: data.objectiveBloodPressure,
+        objectiveTemperature: parseFloat(data.objectiveTemperature),
+        objectiveWeight: parseFloat(data.objectiveWeight),
+        objectiveHeight: parseFloat(data.objectiveHeight),
+        assessmentDiagnosis: data.assessmentDiagnosis,
+        planTherapy: data.planTherapy,
+      };
+      
+      const recordRes = await createMedicalRecord.mutateAsync(payload);
+      const newRecordId = recordRes.data.data.id;
+
+      if (data.prescriptions && data.prescriptions.length > 0) {
+        const validPrescriptions = data.prescriptions.filter(p => p.medicineName && p.dosage);
+        for (const p of validPrescriptions) {
+          await createPrescription.mutateAsync({
+            medicalRecordId: newRecordId,
+            medicineName: p.medicineName,
+            dosage: p.dosage,
+            notes: p.notes,
+          });
+        }
+      }
+      
       navigate('/dokter/dashboard');
-    }, 800);
+    } catch (error) {
+      console.error('Failed to save medical record', error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!patient)
@@ -64,7 +96,6 @@ const PemeriksaanPasienById = () => {
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 h-[calc(100vh-8rem)] animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* KIRI: Riwayat Pasien (Read-Only) */}
       <div className="w-full lg:w-1/3 flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
         <Card className="border-none shadow-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white">
           <CardBody className="p-6 relative overflow-hidden">
@@ -132,7 +163,7 @@ const PemeriksaanPasienById = () => {
                   >
                     <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-primary-100 border-2 border-primary-500"></div>
                     <p className="text-xs font-bold text-primary-600 bg-primary-50 inline-block px-2 py-1 rounded-md mb-3">
-                      {new Date(record.date).toLocaleDateString('id-ID', {
+                      {new Date(record.createdAt).toLocaleDateString('id-ID', {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric',
@@ -172,7 +203,6 @@ const PemeriksaanPasienById = () => {
         </Card>
       </div>
 
-      {/* KANAN: Form Input MR (Workspace) */}
       <div className="w-full lg:w-2/3 flex flex-col">
         <Card className="flex-1 border-none shadow-xl bg-white/80 backdrop-blur-xl flex flex-col">
           <CardBody className="p-0 flex-1 flex flex-col overflow-hidden">
@@ -276,7 +306,6 @@ const PemeriksaanPasienById = () => {
 
                 <hr className="border-slate-100" />
 
-                {/* Dynamic Prescription Form */}
                 <div>
                   <div className="flex justify-between items-center mb-6">
                     <div>

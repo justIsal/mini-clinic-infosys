@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Filter,
@@ -13,36 +13,29 @@ import {
   UserPlus,
 } from 'lucide-react';
 
-import { mockQueues } from '../../dummyData/largeMockData';
 import Card, { CardBody } from '../../components/element/Card';
 import Button from '../../components/element/Button';
 import TableSkeleton from '../../components/fragment/TableSkeleton';
+import { useTodayQueues, useUpdateQueueStatus } from '../../hooks/useQueue';
 
 const TABS = [
   { id: 'SEMUA', label: 'Semua Antrean' },
-  { id: 'MENUNGGU', label: 'Menunggu' },
-  { id: 'CHECK IN', label: 'Check In' },
-  { id: 'DIPERIKSA', label: 'Pemeriksaan' },
-  { id: 'TERLEWATI', label: 'Terlewati' },
-  { id: 'SELESAI', label: 'Selesai' },
+  { id: 'Menunggu', label: 'Menunggu' },
+  { id: 'Check_In', label: 'Check In' },
+  { id: 'Pemeriksaan', label: 'Pemeriksaan' },
+  { id: 'Dilewati', label: 'Dilewati' },
+  { id: 'Selesai', label: 'Selesai' },
 ];
 
 const SemuaAntrian = () => {
-  const [queues, setQueues] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: queuesData, isLoading, refetch } = useTodayQueues();
+  const queues = queuesData || [];
+  const updateQueueStatusMutation = useUpdateQueueStatus();
+
   const [activeTab, setActiveTab] = useState('SEMUA');
   const [searchQuery, setSearchQuery] = useState('');
-
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setQueues([...mockQueues]);
-      setIsLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
 
   const filteredQueues = useMemo(() => {
     let result = queues;
@@ -56,7 +49,7 @@ const SemuaAntrian = () => {
       result = result.filter(
         (q) =>
           q.patient?.name.toLowerCase().includes(qLower) ||
-          q.patient?.noRm.toLowerCase().includes(qLower) ||
+          q.patient?.noRm?.toLowerCase().includes(qLower) ||
           q.queueNumber.toLowerCase().includes(qLower),
       );
     }
@@ -75,33 +68,33 @@ const SemuaAntrian = () => {
   }, [activeTab, searchQuery]);
 
   const updateStatus = (id, newStatus) => {
-    setQueues((prev) => prev.map((q) => (q.id === id ? { ...q, status: newStatus } : q)));
+    updateQueueStatusMutation.mutate({ id, status: newStatus });
   };
 
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'DIPERIKSA':
+      case 'Pemeriksaan':
         return (
           <span className="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200/50 rounded-full text-xs font-bold">
             PEMERIKSAAN
           </span>
         );
-      case 'CHECK IN':
+      case 'Check_In':
         return (
           <span className="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200/50 rounded-full text-xs font-bold">
             CHECK IN
           </span>
         );
-      case 'SELESAI':
+      case 'Selesai':
         return (
           <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/50 rounded-full text-xs font-bold">
             SELESAI
           </span>
         );
-      case 'TERLEWATI':
+      case 'Dilewati':
         return (
           <span className="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200/50 rounded-full text-xs font-bold">
-            TERLEWATI
+            DILEWATI
           </span>
         );
       default:
@@ -114,33 +107,21 @@ const SemuaAntrian = () => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">
-            Semua Antrean Hari Ini
-          </h1>
+          <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">Semua Antrean</h1>
           <p className="text-sm font-medium text-slate-500 mt-1">
-            Kelola seluruh riwayat antrean dan kembalikan pasien terlewati.
+            Kelola dan pantau seluruh daftar antrean pasien.
           </p>
-        </div>
-        <div className="flex bg-white rounded-xl shadow-sm border border-slate-200 p-1">
-          <div className="flex items-center px-4 border-r border-slate-100">
-            <span className="text-2xl font-black text-primary-600">{queues.length}</span>
-            <span className="text-xs font-bold text-slate-400 uppercase ml-2 leading-tight">
-              Total
-              <br />
-              Kunjungan
-            </span>
-          </div>
         </div>
       </div>
 
-      <Card className="border-none shadow-xl bg-white/80 backdrop-blur-xl">
-        <CardBody className="p-0">
-          <div className="p-5 border-b border-slate-100 bg-white/50 space-y-4">
-            <div className="flex flex-col sm:flex-row gap-4 justify-between">
-              <div className="relative w-full sm:max-w-md">
+      <Card className="border-none shadow-xl shadow-slate-200/40 bg-white/60 backdrop-blur-xl">
+        <CardBody className="p-6">
+          <div className="flex flex-col justify-between items-start md:items-center gap-4 mb-6">
+            <div className="flex w-full items-center justify-between space-x-3">
+              <div className="relative w-2/4">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Search className="h-5 w-5 text-slate-400" />
                 </div>
@@ -155,16 +136,15 @@ const SemuaAntrian = () => {
               <Button
                 variant="outline"
                 className="bg-white"
-                onClick={() => {
-                  setIsLoading(true);
-                  setTimeout(() => setIsLoading(false), 500);
-                }}
+                onClick={() => refetch()}
+                disabled={isLoading}
               >
-                <RefreshCcw className="w-4 h-4 mr-2" /> Segarkan
+                <RefreshCcw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />{' '}
+                Segarkan
               </Button>
             </div>
 
-            <div className="flex overflow-x-auto pb-2 scrollbar-hide space-x-2">
+            <div className="flex overflow-x-auto  w-full justify-between items-center pb-2 scrollbar-hide space-x-2">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -223,20 +203,25 @@ const SemuaAntrian = () => {
                         <td className="px-6 py-4">
                           <div className="flex items-center">
                             <div className="shrink-0 h-10 w-10 rounded-xl bg-slate-100 text-slate-700 flex flex-col items-center justify-center font-bold shadow-sm border border-slate-200">
-                              {q.queueNumber.split('-')[1]}
+                              {q.queueNumber.split('-')[1] || q.queueNumber}
                             </div>
                             <div className="ml-3">
                               <div className="text-sm font-bold text-slate-800">
                                 {q.queueNumber}
                               </div>
-                              <div className="text-xs font-medium text-slate-500">{q.time}</div>
+                              <div className="text-xs font-medium text-slate-500">
+                                {new Date(q.createdAt || q.visitDate || q.time || Date.now()).toLocaleTimeString(
+                                  'id-ID',
+                                  { hour: '2-digit', minute: '2-digit' },
+                                )}
+                              </div>
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-4">
                           <div className="text-sm font-bold text-slate-800">{q.patient?.name}</div>
                           <div className="text-xs font-medium text-slate-500 mt-0.5">
-                            {q.patient?.noRm} • {q.patient?.type}
+                            {q.patient?.noRm} • {q.patient?.paymentMethod || q.patient?.type}
                           </div>
                         </td>
                         <td className="px-6 py-4">
@@ -247,11 +232,12 @@ const SemuaAntrian = () => {
                         </td>
                         <td className="px-6 py-4">{getStatusBadge(q.status)}</td>
                         <td className="px-6 py-4 text-right">
-                          {q.status === 'TERLEWATI' ? (
+                          {q.status === 'Dilewati' ? (
                             <Button
                               size="sm"
                               className="bg-purple-500 hover:bg-purple-600 text-white border-none shadow-sm"
-                              onClick={() => updateStatus(q.id, 'CHECK IN')}
+                              onClick={() => updateStatus(q.id, 'Check_In')}
+                              disabled={updateQueueStatusMutation.isPending}
                             >
                               <UserPlus className="w-4 h-4 mr-1" /> Hadirkan
                             </Button>

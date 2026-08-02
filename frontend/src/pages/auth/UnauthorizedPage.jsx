@@ -15,7 +15,6 @@ const UnauthorizedPage = () => {
       return;
     }
 
-    // Redirect back to user's designated dashboard
     if (user.role === ROLES.DOKTER) navigate('/dokter/dashboard');
     else if (user.role === ROLES.PENJAGA_ANTRIAN) navigate('/antrian/dashboard');
     else if (user.role === ROLES.ADMINISTRATOR) navigate('/admin/dashboard');

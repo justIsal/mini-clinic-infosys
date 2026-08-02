@@ -5,5 +5,13 @@ export const createMedicalRecord = async (data) => {
 };
 
 export const getMedicalRecordByPatientId = async (patientId) => {
-  return await api.get(`/medical-records/${patientId}`);
+  return await api.get(`/medical-records/patient/${patientId}`);
+};
+
+export const getMedicalRecordById = async (id) => {
+  return await api.get(`/medical-records/${id}`);
+};
+
+export const getAllMedicalRecords = async () => {
+  return await api.get('/medical-records');
 };

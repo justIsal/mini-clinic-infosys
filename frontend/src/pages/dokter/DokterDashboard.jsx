@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../hooks/useAuth';
 import Card, { CardBody } from '../../components/element/Card';
 import Button from '../../components/element/Button';
 import { Stethoscope, User, Activity, Clock } from 'lucide-react';
-import { dummyRegistrations } from '../../dummyData/registrations';
-import { dummyPatients } from '../../dummyData/patients';
+import { useTodayQueues } from '../../hooks/useQueue';
 import Pagination from '../../components/fragment/Pagination';
 import TableSkeleton from '../../components/fragment/TableSkeleton';
 
@@ -13,25 +12,14 @@ const DokterDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
   const itemsPerPage = 5;
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
+  const { data: allQueues = [], isLoading } = useTodayQueues();
 
-  // Asumsi: user.id menyimpan ID dokter, default 'u2' for dummy testing
-  const doctorId = user?.id || 'u2'; 
+  const doctorId = user?.id;
   
-  const myQueues = dummyRegistrations
-    .filter(q => q.doctorId === doctorId && (q.status === 'MENUNGGU' || q.status === 'DIPERIKSA'))
-    .map(q => ({
-      ...q,
-      patient: dummyPatients.find(p => p.id === q.patientId)
-    }));
+  const myQueues = allQueues
+    .filter(q => q.doctorId === doctorId && (q.status === 'Menunggu' || q.status === 'Check_In' || q.status === 'Pemeriksaan'))
 
   const totalPages = Math.ceil(myQueues.length / itemsPerPage);
   const currentData = myQueues.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -97,7 +85,7 @@ const DokterDashboard = () => {
                       </td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-bold shadow-sm ${
-                          q.status === 'DIPERIKSA' 
+                          q.status === 'Pemeriksaan' 
                             ? 'bg-blue-50 text-blue-700 border border-blue-200/50' 
                             : 'bg-amber-50 text-amber-700 border border-amber-200/50'
                         }`}>
@@ -111,7 +99,7 @@ const DokterDashboard = () => {
                           className="shadow-md hover:shadow-lg transition-all"
                         >
                           <Stethoscope className="w-4 h-4 mr-2" /> 
-                          {q.status === 'DIPERIKSA' ? 'Lanjut Periksa' : 'Periksa'}
+                          {q.status === 'Pemeriksaan' ? 'Lanjut Periksa' : 'Periksa'}
                         </Button>
                       </td>
                     </tr>

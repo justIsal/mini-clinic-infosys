@@ -2,28 +2,23 @@ import React, { useState, useEffect } from 'react';
 import Card, { CardBody } from '../../components/element/Card';
 import Button from '../../components/element/Button';
 import { Search, FileText, Calendar, User, Activity, Eye } from 'lucide-react';
-import { dummyMedicalRecords } from '../../dummyData/medicalRecords';
 import { useNavigate } from 'react-router';
+import { useAllMedicalRecords } from '../../hooks/useMedicalRecord';
 import Pagination from '../../components/fragment/Pagination';
 import TableSkeleton from '../../components/fragment/TableSkeleton';
 
 const MasterRekamMedis = () => {
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
   const itemsPerPage = 5;
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
+  const { data: medicalRecords = [], isLoading } = useAllMedicalRecords();
 
-  const filteredRecords = dummyMedicalRecords.filter(
+  const filteredRecords = medicalRecords.filter(
     (r) =>
-      r.patientId?.includes(search) ||
+      r.patient?.medicalRecordNumber?.toLowerCase().includes(search.toLowerCase()) ||
+      r.patient?.name?.toLowerCase().includes(search.toLowerCase()) ||
       r.assessmentDiagnosis?.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -104,15 +99,15 @@ const MasterRekamMedis = () => {
                             <div className="ml-4">
                               <div className="text-sm font-bold text-slate-800 flex items-center">
                                 <Calendar className="w-3.5 h-3.5 mr-1 text-primary-500" />
-                                {new Date(r.date).toLocaleDateString('id-ID', {
+                                {new Date(r.createdAt || r.registration?.visitDate).toLocaleDateString('id-ID', {
                                   day: 'numeric',
                                   month: 'long',
                                   year: 'numeric',
                                 })}
                               </div>
-                              <div className="text-xs font-medium text-slate-500 flex items-center mt-1">
-                                <User className="w-3 h-3 mr-1" />
-                                Pasien ID: {r.patientId}
+                              <div className="text-xs font-medium text-slate-500 flex flex-col mt-1">
+                                <span className="flex items-center"><User className="w-3 h-3 mr-1" /> {r.patient?.name || 'Pasien Tidak Diketahui'}</span>
+                                <span className="text-slate-400 mt-0.5">RM: {r.patient?.medicalRecordNumber || '-'}</span>
                               </div>
                             </div>
                           </div>
@@ -126,7 +121,7 @@ const MasterRekamMedis = () => {
                           </div>
                         </td>
                         <td className="px-6 py-4 text-sm font-medium text-slate-600">
-                          {r.planTherapy}
+                          <div className="line-clamp-2">{r.planTherapy || '-'}</div>
                         </td>
                         <td className="px-6 py-4 text-right">
                           <Button

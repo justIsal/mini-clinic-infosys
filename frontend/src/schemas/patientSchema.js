@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { GENDER } from '../utils/constants';
 
 export const patientSchema = z.object({
-  medicalRecordNumber: z.string().optional(), // Biasanya di-generate otomatis oleh sistem
+  medicalRecordNumber: z.string().optional(), 
   nik: z.string().length(16, 'NIK harus 16 digit angka').regex(/^\d+$/, 'NIK hanya boleh berisi angka'),
   name: z.string().min(3, 'Nama pasien minimal 3 karakter'),
   gender: z.enum([GENDER.LAKI_LAKI, GENDER.PEREMPUAN], {

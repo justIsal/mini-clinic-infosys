@@ -13,12 +13,15 @@ const queryClient = new QueryClient({
   },
 });
 
+import { ToastContainer } from './components/fragment/ToastContainer';
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
           <AppRoutes />
+          <ToastContainer />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -1,44 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Plus, User, FileText, Save, Eye } from 'lucide-react';
+import { Search, Plus, User, FileText, Save, Eye, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { useForm } from 'react-hook-form';
+
 import Card, { CardBody } from '../../components/element/Card';
 import Button from '../../components/element/Button';
 import Label from '../../components/element/Label';
 import Modal from '../../components/element/Modal';
-import { dummyPatients } from '../../dummyData/patients';
 import Pagination from '../../components/fragment/Pagination';
 import TableSkeleton from '../../components/fragment/TableSkeleton';
+import Alert from '../../components/element/Alert';
+
 import { useAuth } from '../../hooks/useAuth';
 import { ROLES } from '../../utils/constants';
-import { useForm } from 'react-hook-form';
+import {
+  usePatients,
+  useCreatePatient,
+  useUpdatePatient,
+  useDeletePatient,
+} from '../../hooks/usePatient';
 
 const DataPasien = () => {
-  const [patients, setPatients] = useState(dummyPatients);
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
   const itemsPerPage = 10;
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // Modal State
+  const { data: patients = [], isLoading, isError } = usePatients();
+  const createPatientMutation = useCreatePatient();
+  const updatePatientMutation = useUpdatePatient();
+  const deletePatientMutation = useDeletePatient();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPatient, setEditingPatient] = useState(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    nik: '',
-    phone: '',
-    gender: '',
-    bloodType: '',
-  });
-  const { register, handleSubmit, reset } = useForm();
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
+  
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
   const filteredPatients = patients.filter(
     (p) =>
@@ -54,39 +51,58 @@ const DataPasien = () => {
     currentPage * itemsPerPage,
   );
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
+
   const handleOpenAddModal = () => {
     setEditingPatient(null);
-    setFormData({ name: '', nik: '', phone: '', gender: '', bloodType: '' });
+    reset({ name: '', nik: '', phone: '', gender: '', bloodType: '', address: '', birthDate: '' });
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (patient) => {
     setEditingPatient(patient);
-    setFormData({
+    reset({
       name: patient.name,
       nik: patient.nik,
       phone: patient.phone || '',
-      gender: patient.gender,
+      gender: patient.gender || '',
       bloodType: patient.bloodType || '',
+      address: patient.address || '',
+      birthDate: patient.birthDate ? patient.birthDate.split('T')[0] : '',
     });
     setIsModalOpen(true);
   };
 
-  // const handleSubmit = (e) => {
-  //   e.preventDefault();
-  //   if (editingPatient) {
-  //     setPatients(patients.map((p) => (p.id === editingPatient.id ? { ...p, ...formData } : p)));
-  //   } else {
-  //     const newRm = `RM-${Math.floor(Math.random() * 100000)
-  //       .toString()
-  //       .padStart(6, '0')}`;
-  //     setPatients([
-  //       { id: Date.now().toString(), medicalRecordNumber: newRm, noRm: newRm, ...formData },
-  //       ...patients,
-  //     ]);
-  //   }
-  //   setIsModalOpen(false);
-  // };
+  const handleDelete = (id) => {
+    if (window.confirm('Apakah Anda yakin ingin menghapus data pasien ini?')) {
+      deletePatientMutation.mutate(id);
+    }
+  };
+
+  const onSubmit = (data) => {
+    if (editingPatient) {
+      updatePatientMutation.mutate(
+        { id: editingPatient.id, data },
+        {
+          onSuccess: () => {
+            setIsModalOpen(false);
+            reset();
+          },
+        }
+      );
+    } else {
+      createPatientMutation.mutate(data, {
+        onSuccess: () => {
+          setIsModalOpen(false);
+          reset();
+        },
+      });
+    }
+  };
+
+  const isSaving = createPatientMutation.isPending || updatePatientMutation.isPending;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -107,6 +123,18 @@ const DataPasien = () => {
         </Button>
       </div>
 
+      {(createPatientMutation.isError || updatePatientMutation.isError || deletePatientMutation.isError) && (
+        <Alert variant="error" className="shadow-md">
+          Terjadi kesalahan saat memproses data. Silakan coba lagi.
+        </Alert>
+      )}
+
+      {isError && (
+        <Alert variant="error" className="shadow-md">
+          Gagal mengambil data pasien dari server.
+        </Alert>
+      )}
+
       <Card className="border-none shadow-xl bg-white/80 backdrop-blur-xl">
         <CardBody className="p-0">
           <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-white/50">
@@ -117,15 +145,12 @@ const DataPasien = () => {
                 className="block w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                 placeholder="Cari NIK, Nama, atau No. RM..."
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto min-h-100">
             {isLoading ? (
               <TableSkeleton rows={10} columns={5} />
             ) : (
@@ -153,7 +178,7 @@ const DataPasien = () => {
                   {currentData.length === 0 ? (
                     <tr>
                       <td colSpan="5" className="px-6 py-8 text-center text-slate-500 font-medium">
-                        Tidak ada data pasien
+                        Tidak ada data pasien yang ditemukan.
                       </td>
                     </tr>
                   ) : (
@@ -214,6 +239,15 @@ const DataPasien = () => {
                             >
                               Edit
                             </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="shadow-sm text-rose-600 border-rose-200 hover:bg-rose-50 hover:border-rose-300"
+                              onClick={() => handleDelete(p.id)}
+                              disabled={deletePatientMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
                         </td>
                       </tr>
@@ -242,7 +276,7 @@ const DataPasien = () => {
         title={editingPatient ? 'Edit Pasien' : 'Tambah Pasien Baru'}
         size="md"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-4">
             <div>
               <Label required className="text-slate-700 font-bold mb-1.5 block">
@@ -250,12 +284,11 @@ const DataPasien = () => {
               </Label>
               <input
                 type="text"
-                required
                 className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Masukkan nama..."
                 {...register('name', { required: true })}
               />
+              {errors.name && <span className="text-xs text-rose-500 mt-1 block">Nama wajib diisi</span>}
             </div>
             <div>
               <Label required className="text-slate-700 font-bold mb-1.5 block">
@@ -263,25 +296,33 @@ const DataPasien = () => {
               </Label>
               <input
                 type="text"
-                required
                 maxLength={16}
                 className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
-                value={formData.nik}
-                onChange={(e) => setFormData({ ...formData, nik: e.target.value })}
-                {...register('nik', { required: true, maxLength: 16 })}
+                placeholder="16 digit NIK..."
+                {...register('nik', { required: true, minLength: 16, maxLength: 16 })}
               />
+              {errors.nik && <span className="text-xs text-rose-500 mt-1 block">NIK wajib 16 digit</span>}
             </div>
             <div>
               <Label required className="text-slate-700 font-bold mb-1.5 block">
+                Tanggal Lahir
+              </Label>
+              <input
+                type="date"
+                className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
+                {...register('birthDate', { required: true })}
+              />
+              {errors.birthDate && <span className="text-xs text-rose-500 mt-1 block">Tanggal lahir wajib diisi</span>}
+            </div>
+            <div>
+              <Label className="text-slate-700 font-bold mb-1.5 block">
                 Nomor Telepon
               </Label>
               <input
                 type="tel"
-                required
                 className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                {...register('phone', { required: true })}
+                placeholder="08xxxxxxxxxx"
+                {...register('phone')}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -290,21 +331,19 @@ const DataPasien = () => {
                   Jenis Kelamin
                 </Label>
                 <select
-                  required
                   className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
-                  value={formData.gender}
                   {...register('gender', { required: true })}
                 >
                   <option value="">-- Pilih --</option>
                   <option value="Laki_laki">Laki-laki</option>
                   <option value="Perempuan">Perempuan</option>
                 </select>
+                {errors.gender && <span className="text-xs text-rose-500 mt-1 block">Wajib dipilih</span>}
               </div>
               <div>
                 <Label className="text-slate-700 font-bold mb-1.5 block">Gol. Darah</Label>
                 <select
                   className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
-                  value={formData.bloodType}
                   {...register('bloodType')}
                 >
                   <option value="">-- Pilih --</option>
@@ -315,12 +354,23 @@ const DataPasien = () => {
                 </select>
               </div>
             </div>
+            <div>
+              <Label className="text-slate-700 font-bold mb-1.5 block">
+                Alamat
+              </Label>
+              <input
+                type="text"
+                className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
+                placeholder="Alamat pasien"
+                {...register('address')}
+              />
+            </div>
           </div>
           <div className="pt-4 flex justify-end space-x-2 border-t border-slate-100 mt-6">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" className="flex items-center">
+            <Button type="submit" className="flex items-center" isLoading={isSaving} disabled={isSaving}>
               <Save className="w-4 h-4 mr-2" /> Simpan
             </Button>
           </div>
