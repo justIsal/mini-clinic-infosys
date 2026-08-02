@@ -16,7 +16,12 @@ export const protect = catchAsync(async (req, res, next) => {
   console.log('Token from header:', token);
 
   if (!token) {
-    return errorResponse(res, 401, 'Anda belum login. Silakan login untuk mendapatkan akses.', null);
+    return errorResponse(
+      res,
+      401,
+      'Anda belum login. Silakan login untuk mendapatkan akses.',
+      null,
+    );
   }
 
   const decoded = await promisify(jwt.verify)(token, env.jwtSecret);
@@ -36,7 +41,12 @@ export const protect = catchAsync(async (req, res, next) => {
 export const restrictTo = (...roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {
-      return errorResponse(res, 403, 'Anda tidak memiliki izin (role) untuk melakukan aksi ini.', null);
+      return errorResponse(
+        res,
+        403,
+        'Anda tidak memiliki izin (role) untuk melakukan aksi ini.',
+        null,
+      );
     }
     next();
   };

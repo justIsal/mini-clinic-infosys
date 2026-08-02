@@ -8,17 +8,18 @@ import {
 } from '../controllers/userController.js';
 import { validate } from '../middlewares/validate.js';
 import { createUserSchema, updateUserSchema } from '../validations/userValidation.js';
+import { protect } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/', getAllUsers);
+router.get('/', protect, getAllUsers);
 
-router.get('/:id', getUserById);
+router.get('/:id', protect, getUserById);
 
-router.post('/', validate(createUserSchema), createUser);
+router.post('/', protect, validate(createUserSchema), createUser);
 
-router.put('/:id', validate(updateUserSchema), updateUser);
+router.put('/:id', protect, validate(updateUserSchema), updateUser);
 
-router.delete('/:id', deleteUser);
+router.delete('/:id', protect, deleteUser);
 
 export default router;

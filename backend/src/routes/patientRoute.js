@@ -8,16 +8,17 @@ import {
 } from '../controllers/patientController.js';
 import { validate } from '../middlewares/validate.js';
 import { createPatientSchema, updatePatientSchema } from '../validations/patientValidation.js';
+import { protect } from '../middlewares/authMiddleware.js';
 const router = express.Router();
 
-router.get('/', getAllPatients);
+router.get('/', protect, getAllPatients);
 
-router.get('/:id', getPatientById);
+router.get('/:id', protect, getPatientById);
 
-router.post('/', validate(createPatientSchema), createPatient);
+router.post('/', protect, validate(createPatientSchema), createPatient);
 
-router.put('/:id', validate(updatePatientSchema), updatePatient);
+router.put('/:id', protect, validate(updatePatientSchema), updatePatient);
 
-router.delete('/:id', deletePatient);
+router.delete('/:id', protect, deletePatient);
 
 export default router;
