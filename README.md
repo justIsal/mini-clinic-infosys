@@ -334,6 +334,18 @@ http://localhost:5173
 - 📱 Responsive Interface
 
 ---
+# 👤 Akun Default
+
+Gunakan akun berikut untuk login ke dalam aplikasi.
+
+| Role | Username | Password |
+|------|----------|----------|
+| Administrator | `Admin` | `password123` |
+| Petugas | `Jhon` | `password123` |
+| Dokter | `dr_andi` | `password123` |
+
+> **Catatan:** Akun di atas hanya tersedia apabila menggunakan database bawaan atau telah mengimpor file `.sql` yang disediakan
+---
 
 # 🔐 Authentication
 
