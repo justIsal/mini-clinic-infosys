@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   getAllPatients,
+  getPatientsByDoctorId,
   createPatient,
   getPatientById,
   deletePatient,
@@ -12,6 +13,8 @@ import { protect } from '../middlewares/authMiddleware.js';
 const router = express.Router();
 
 router.get('/', protect, getAllPatients);
+
+router.get('/doctor/:doctorId', protect, getPatientsByDoctorId);
 
 router.get('/:id', protect, getPatientById);
 

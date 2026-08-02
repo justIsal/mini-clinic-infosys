@@ -2,12 +2,12 @@ import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import { catchAsync } from '../utils/catchAsync.js';
 import { errorResponse, successResponse } from '../utils/response.js';
+import { getDayRangeJakarta } from '../utils/date.js';
 
 export const getTodayQueues = catchAsync(async (req, res, next) => {
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
-  const todayEnd = new Date();
-  todayEnd.setHours(23, 59, 59, 999);
+  const { startOfDay: todayStart, endOfDay: todayEnd } = getDayRangeJakarta();
+  console.log('Cari dari (WIB):', todayStart.toISOString());
+  console.log('Sampai (WIB):', todayEnd.toISOString());
 
   const queues = await prisma.registration.findMany({
     where: {
@@ -18,9 +18,16 @@ export const getTodayQueues = catchAsync(async (req, res, next) => {
       queueNumber: true,
       status: true,
       poli: true,
-      patient: { select: { name: true } },
+      doctorId: true,
+      patientId: true,
+      initialComplaint: true,
+      visitDate: true,
+      createdAt: true,
+      paymentMethod: true,
+      patient: { select: { name: true, medicalRecordNumber: true } },
+      doctor: { select: { name: true } },
     },
-    orderBy: { queueNumber: 'asc' },
+    orderBy: { createdAt: 'asc' },
   });
   successResponse(res, 200, 'Berhasil mengambil data antrean hari ini', queues);
 });

@@ -87,6 +87,18 @@ export const deleteUser = catchAsync(async (req, res, next) => {
     return errorResponse(res, 404, 'User tidak ditemukan', null);
   }
 
-  await prisma.user.delete({ where: { id } });
-  successResponse(res, 200, 'User berhasil dihapus', null);
+  try {
+    await prisma.user.delete({ where: { id } });
+    successResponse(res, 200, 'User berhasil dihapus', null);
+  } catch (error) {
+    if (error.code === 'P2003') {
+      return errorResponse(
+        res,
+        400,
+        'Gagal menghapus! Pengguna ini tidak bisa dihapus karena sudah memiliki relasi dengan data lain (misal: Pendaftaran atau Rekam Medis).',
+        null
+      );
+    }
+    throw error;
+  }
 });

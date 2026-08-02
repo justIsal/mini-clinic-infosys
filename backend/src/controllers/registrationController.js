@@ -2,6 +2,7 @@ import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import { catchAsync } from '../utils/catchAsync.js';
 import { errorResponse, successResponse } from '../utils/response.js';
+import { getDayRangeJakarta } from '../utils/date.js';
 
 export const getAllRegistrations = catchAsync(async (req, res, next) => {
   const registrations = await prisma.registration.findMany({
@@ -39,9 +40,7 @@ export const createRegistration = catchAsync(async (req, res, next) => {
     return errorResponse(res, 400, 'Semua field pendaftaran wajib diisi', null);
   }
 
-  const dateObj = new Date(visitDate);
-  const startOfDay = new Date(dateObj.setHours(0, 0, 0, 0));
-  const endOfDay = new Date(dateObj.setHours(23, 59, 59, 999));
+  const { startOfDay, endOfDay } = getDayRangeJakarta(visitDate);
 
   const poliCode = poli.charAt(0).toUpperCase();
 

@@ -28,12 +28,15 @@ app.get('/', (req, res) => {
   successResponse(res, 200, 'Welcome to Mini Clinic Infosys API', null);
 });
 
+import dashboardRoutes from './routes/dashboardRoutes.js';
+
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/patients', patientRoutes);
-app.use('/api/v1/medical-records', medicalRecordRoutes);
-app.use('/api/v1/queues', queueRoutes);
 app.use('/api/v1/registrations', registrationRoutes);
+app.use('/api/v1/queues', queueRoutes);
+app.use('/api/v1/medical-records', medicalRecordRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/prescriptions', prescriptionRoutes);
 
 app.use((req, res, next) => {

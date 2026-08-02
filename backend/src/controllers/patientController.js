@@ -14,6 +14,23 @@ export const getAllPatients = catchAsync(async (req, res, next) => {
   return successResponse(res, 200, 'Success fetch patients data', patients);
 });
 
+export const getPatientsByDoctorId = catchAsync(async (req, res, next) => {
+  const { doctorId } = req.params;
+
+  const patients = await prisma.patient.findMany({
+    where: {
+      registrations: {
+        some: {
+          doctorId: doctorId,
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return successResponse(res, 200, 'Success fetch patients by doctor', patients);
+});
+
 export const getPatientById = catchAsync(async (req, res, next) => {
   const { id } = req.params;
 

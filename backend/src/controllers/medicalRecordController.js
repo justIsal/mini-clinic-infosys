@@ -3,6 +3,46 @@ import { AppError } from '../utils/AppError.js';
 import { catchAsync } from '../utils/catchAsync.js';
 import { errorResponse, successResponse } from '../utils/response.js';
 
+export const getAllMedicalRecords = catchAsync(async (req, res, next) => {
+  const medicalRecords = await prisma.medicalRecord.findMany({
+    include: {
+      patient: true,
+      registration: {
+        include: {
+          doctor: true,
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  successResponse(res, 200, 'Berhasil mengambil semua rekam medis', medicalRecords);
+});
+
+export const getMedicalRecordById = catchAsync(async (req, res, next) => {
+  const { id } = req.params;
+  
+  const medicalRecord = await prisma.medicalRecord.findUnique({
+    where: { id },
+    include: {
+      patient: true,
+      registration: {
+        include: {
+          doctor: true,
+        },
+      },
+      prescriptions: true,
+      actions: true,
+    },
+  });
+
+  if (!medicalRecord) {
+    return errorResponse(res, 404, 'Rekam medis tidak ditemukan', null);
+  }
+
+  successResponse(res, 200, 'Berhasil mengambil detail rekam medis', medicalRecord);
+});
+
 export const createMedicalRecord = catchAsync(async (req, res, next) => {
   const {
     registrationId,

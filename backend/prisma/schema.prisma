@@ -70,6 +70,7 @@ model Registration {
   initialComplaint String             @db.Text @map("initial_complaint")
   queueNumber      String             @map("queue_number")
   status           RegistrationStatus @default(Menunggu)
+  createdAt        DateTime           @default(now()) @map("created_at")
 
   patient       Patient        @relation(fields: [patientId], references: [id])
   doctor        User           @relation("DoctorRegistrations", fields: [doctorId], references: [id])
