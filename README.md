@@ -51,10 +51,11 @@ Masuk ke folder **backend**, kemudian buat file `.env`.
 PORT=5000
 
 # Database
-DATABASE_URL="mysql://username:password@localhost:3306/klinik_db"
+DATABASE_URL="mysql://root:@localhost:3306/mini_clinic_infosys"
 
 # JWT
 JWT_SECRET="your_super_secret_key"
+JWT_REFRESH_SECRET = "Your_super_refresh_secret_key"
 JWT_EXPIRES_IN="1d"
 ```
 
@@ -80,10 +81,10 @@ Jalankan migrasi database menggunakan Prisma.
 npx prisma migrate dev --name init
 ```
 
-Apabila project menyediakan data awal (seed):
+Apabila sudah mengimpor database .sql
 
 ```bash
-npx prisma db seed
+npx prisma generate
 ```
 
 ---
@@ -258,7 +259,7 @@ http://localhost:5173
 ```bash
 git clone https://github.com/justIsal/mini-clinic-infosys.git
 
-cd klinik
+cd mini-clinic-infosys
 ```
 
 ---
