@@ -10,6 +10,7 @@ import Pagination from '../../components/fragment/Pagination';
 import TableSkeleton from '../../components/fragment/TableSkeleton';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLES } from '../../utils/constants';
+import { useForm } from 'react-hook-form';
 
 const DataPasien = () => {
   const [patients, setPatients] = useState(dummyPatients);
@@ -30,6 +31,7 @@ const DataPasien = () => {
     gender: '',
     bloodType: '',
   });
+  const { register, handleSubmit, reset } = useForm();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -70,21 +72,21 @@ const DataPasien = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (editingPatient) {
-      setPatients(patients.map((p) => (p.id === editingPatient.id ? { ...p, ...formData } : p)));
-    } else {
-      const newRm = `RM-${Math.floor(Math.random() * 100000)
-        .toString()
-        .padStart(6, '0')}`;
-      setPatients([
-        { id: Date.now().toString(), medicalRecordNumber: newRm, noRm: newRm, ...formData },
-        ...patients,
-      ]);
-    }
-    setIsModalOpen(false);
-  };
+  // const handleSubmit = (e) => {
+  //   e.preventDefault();
+  //   if (editingPatient) {
+  //     setPatients(patients.map((p) => (p.id === editingPatient.id ? { ...p, ...formData } : p)));
+  //   } else {
+  //     const newRm = `RM-${Math.floor(Math.random() * 100000)
+  //       .toString()
+  //       .padStart(6, '0')}`;
+  //     setPatients([
+  //       { id: Date.now().toString(), medicalRecordNumber: newRm, noRm: newRm, ...formData },
+  //       ...patients,
+  //     ]);
+  //   }
+  //   setIsModalOpen(false);
+  // };
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -252,6 +254,7 @@ const DataPasien = () => {
                 className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                {...register('name', { required: true })}
               />
             </div>
             <div>
@@ -265,6 +268,7 @@ const DataPasien = () => {
                 className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
                 value={formData.nik}
                 onChange={(e) => setFormData({ ...formData, nik: e.target.value })}
+                {...register('nik', { required: true, maxLength: 16 })}
               />
             </div>
             <div>
@@ -277,6 +281,7 @@ const DataPasien = () => {
                 className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                {...register('phone', { required: true })}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -288,7 +293,7 @@ const DataPasien = () => {
                   required
                   className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
                   value={formData.gender}
-                  onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                  {...register('gender', { required: true })}
                 >
                   <option value="">-- Pilih --</option>
                   <option value="Laki_laki">Laki-laki</option>
@@ -300,7 +305,7 @@ const DataPasien = () => {
                 <select
                   className="block w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all bg-slate-50 focus:bg-white"
                   value={formData.bloodType}
-                  onChange={(e) => setFormData({ ...formData, bloodType: e.target.value })}
+                  {...register('bloodType')}
                 >
                   <option value="">-- Pilih --</option>
                   <option value="A">A</option>

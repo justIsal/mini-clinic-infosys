@@ -1,68 +1,91 @@
-import { Link, Navigate, Outlet, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
+
+import ProtectedRoute from './ProtectedRoute';
+import PublicRoute from './PublicRoute';
+
 import LoginPage from '../pages/auth/LoginPage';
-import Sidebar from '../components/layout/Sidebar';
 import DashboardLayout from '../components/template/DashboardLayout';
-import AllRoutes from '../pages/AllRoutes';
+
+import ProfilePage from '../pages/ProfilePage';
+
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import KelolaUser from '../pages/admin/KelolaUser';
-import MasterPasien from '../pages/admin/MasterPasien';
-import MasterRekamMedis from '../pages/admin/MasterRekamMedis';
 import UserDetail from '../pages/admin/UserDetail';
+import MasterPasien from '../pages/admin/MasterPasien';
 import PatientDetail from '../pages/admin/PatientDetail';
+import MasterRekamMedis from '../pages/admin/MasterRekamMedis';
 import MedicalRecordDetail from '../pages/admin/MedicalRecordDetail';
+
 import MonitorAntrian from '../pages/petugas/MonitorAntrian';
 import RegistrasiKunjungan from '../pages/petugas/RegistrasiKunjungan';
-import DataPasien from '../pages/petugas/DataPasien';
 import SemuaAntrian from '../pages/petugas/SemuaAntrian';
-import ProfilePage from '../pages/ProfilePage';
+import DataPasien from '../pages/petugas/DataPasien';
+
 import DokterDashboard from '../pages/dokter/DokterDashboard';
 import PemeriksaanPasien from '../pages/dokter/PemeriksaanPasien';
+import PemeriksaanPasienById from '../pages/dokter/PemeriksaanPasienById';
+import { ROLES } from './roles';
 
 const AppRoutes = () => {
   return (
     <Routes>
-      <Route path="/" element={<AllRoutes />} />
-
-      <Route path="/login" element={<LoginPage />} />
-
-      <Route path="/petugas" element={<DashboardLayout />}>
-        <Route path="dashboard" element={<MonitorAntrian />} />
-        <Route path="registrasi" element={<RegistrasiKunjungan />} />
-        <Route path="semua-antrian" element={<SemuaAntrian />} />
-        <Route path="pasien" element={<DataPasien />} />
-        <Route path="profile" element={<ProfilePage />} />
+      <Route element={<PublicRoute />}>
+        <Route path="/login" element={<LoginPage />} />
       </Route>
 
-      <Route path="/dokter" element={<DashboardLayout />}>
-        <Route path="dashboard" element={<DokterDashboard />} />
-        <Route path="pemeriksaan/:patientId" element={<PemeriksaanPasien />} />
-        <Route
-          path="pemeriksaan"
-          element={
-            <div className="p-8 text-gray-500">
-              Silakan pilih pasien dari Dashboard terlebih dahulu.
-            </div>
-          }
-        />
-        <Route path="profile" element={<ProfilePage />} />
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
+        <Route path="/admin" element={<DashboardLayout />}>
+          <Route path="dashboard" element={<AdminDashboard />} />
+
+          <Route path="users" element={<KelolaUser />} />
+
+          <Route path="users/:id" element={<UserDetail />} />
+
+          <Route path="pasien" element={<MasterPasien />} />
+
+          <Route path="pasien/:id" element={<PatientDetail />} />
+
+          <Route path="rekam-medis" element={<MasterRekamMedis />} />
+
+          <Route path="rekam-medis/:id" element={<MedicalRecordDetail />} />
+
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
       </Route>
 
-      <Route path="/admin" element={<DashboardLayout />}>
-        <Route path="dashboard" element={<AdminDashboard />} />
-        <Route path="users" element={<KelolaUser />} />
-        <Route path="users/:id" element={<UserDetail />} />
-        <Route path="pasien" element={<MasterPasien />} />
-        <Route path="pasien/:id" element={<PatientDetail />} />
-        <Route path="rekam-medis" element={<MasterRekamMedis />} />
-        <Route path="rekam-medis/:id" element={<MedicalRecordDetail />} />
-        <Route path="profile" element={<ProfilePage />} />
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.PETUGAS]} />}>
+        <Route path="/petugas" element={<DashboardLayout />}>
+          <Route path="dashboard" element={<MonitorAntrian />} />
+
+          <Route path="registrasi" element={<RegistrasiKunjungan />} />
+
+          <Route path="semua-antrian" element={<SemuaAntrian />} />
+
+          <Route path="pasien" element={<DataPasien />} />
+
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
       </Route>
 
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/unauthorized" element={<h1>Halaman Unauthorized</h1>} />
-      <Route path="/notfound" element={<h1>Halaman Not Found</h1>} />
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.DOKTER]} />}>
+        <Route path="/dokter" element={<DashboardLayout />}>
+          <Route path="dashboard" element={<DokterDashboard />} />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="pemeriksaan" element={<PemeriksaanPasien />} />
+
+          <Route path="pemeriksaan/:patientId" element={<PemeriksaanPasienById />} />
+
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
+      </Route>
+
+      <Route path="/unauthorized" element={<h1>403 Unauthorized</h1>} />
+
+      <Route path="/notfound" element={<h1>404 Not Found</h1>} />
+
+      <Route path="/" element={<Navigate to="/login" replace />} />
+
+      <Route path="*" element={<Navigate to="/notfound" replace />} />
     </Routes>
   );
 };
